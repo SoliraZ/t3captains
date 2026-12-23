@@ -10,6 +10,44 @@ You don't fork the app. T3 Code has a menu item, **View → Use Custom Frontend�
 
 [Promote an existing developer](#promote-an-existing-developer-in-place) · [Build this fork](#build-this-fork)
 
+## Windows quick start
+
+Use a short checkout path for Windows. The installer uses your signed-in account. Review the code first because T3 grants frontends desktop access. Git and Node 24+ with npm are required. The optional `-Bootstrap` switch uses WinGet to install missing Git and Node. No theme files or T3 settings are written by this installer.
+
+```powershell
+git clone https://github.com/Stoffe101/captains.git
+Set-Location captains
+.\Install-Captains.ps1 -Action Stage
+# Once the build is ready, close T3 before activation.
+.\Install-Captains.ps1 -Action Activate
+```
+
+Alternatively run `.\Install-Captains.ps1` with T3 closed to build and activate in one step. If detection fails or both release channels are installed, supply `-Version` with the exact version from About. In **View → Use Custom Frontend**, paste the printed absolute path to the active folder. Keep Cosmic Voyage selected. The new controls use T3 theme colours and transparent backgrounds. The optional Moonlight artwork below is for the Bash installer.
+
+### Maintenance
+
+Pass one action to `.\Install-Captains.ps1 -Action`.
+
+| Action | Behaviour |
+| --- | --- |
+| Check | Compare local source and T3 version with builds and check this fork's main commit. |
+| Stage | Clone the matching T3 tag, check a patch, install locked packages, build and verify the frontend locally. There is no older-version fallback on Windows. |
+| Activate | Switch to the staged build if it matches the detected T3 version. Keep up to three prior builds. |
+| EnableDaily | Schedule a local 10:00 check and stage changed T3 versions using the local checkout. Requires reliable automatic version detection. Keep this checkout in place. |
+| DisableDaily | Remove the scheduled task. |
+| Update | Fast-forward a clean checkout from this fork and stage it. Review remote changes before using. Changes to the original Captains project require a separate merge. |
+| Rollback | Restore the previous frontend while T3 is closed. Double-click Rollback.cmd for the same action. |
+
+Daily operation never pulls new Captains scripts or activates a build. It does fetch T3 source and run its build tooling. Review check.json and daily.log under the Stoffe101-Captains folder in LocalAppData. Build success checks the patch, compiled assets and file hashes. It cannot guarantee runtime compatibility. Rollback does not downgrade T3 itself. If an earlier frontend is incompatible, use **View → Restore Bundled Frontend**. No thread cleanup is added.
+
+### Teams and recovery
+
+The team selector filters captain tiles and rows by project and machine, leaving other alerts and normal chats available. Return to All teams for the full roster. The selection and notes are local.
+
+Use **Backup** to save a JSON file of loaded profiles, active crew references, project identifiers, optional role notes and sidebar display settings. Connect all desired machines first. Treat it as private plaintext and omit secrets from notes. Import shows a preview before any writes. Matching uses the original machine, project and thread IDs. Restore reapplies profile grouping and pinning without sending a message. Unavailable, delegated and conflicting threads are skipped. Notes and display settings are imported even for unavailable profiles. Crew references are for manual review to avoid reassigning existing workers. Export your current profiles before restoring as changes are applied one by one. This does not copy chats, agent sessions, scheduled tasks or project files.
+
+Run `node --test features.test.mjs promotion.test.mjs` to check the release manager, backups, team filtering and promotion logic.
+
 ## What you get
 
 - **Captains.** Give an agent one job and pin it as a tile. The threads it starts stay under it.
@@ -46,7 +84,7 @@ choose **Promote in place**. The original title is read-only during promotion.
 ## Build this fork
 
 Use a local checkout of this fork. Review the installer before running.
-The upstream build script targets Bash and a macOS-style version lookup.
+For Windows use [Windows quick start](#windows-quick-start). The upstream build script targets Bash and a macOS-style version lookup.
 Windows installation is unverified. In a compatible build environment use the exact
 version shown in About T3 Code, for example:
 

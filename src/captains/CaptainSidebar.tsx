@@ -72,6 +72,7 @@ import {
 } from "./sidebarDrag";
 import { type ArrangedSidebar, type RowStyle, useSidebarOptions } from "./sidebarOptions";
 import { LOOK_COLORS } from "./sprites";
+import { TeamPanel } from "./TeamPanel";
 import { useCaptainActions } from "./useCaptainActions";
 
 type Thread = EnvironmentThreadShell;
@@ -990,6 +991,8 @@ export function CaptainSidebar(props: CaptainSidebarProps) {
 
   return (
     <div className="flex flex-col pb-1">
+      <TeamPanel captains={captains} threads={props.threads} team={arranged.team} select={arranged.setTeam}
+        projectOf={props.projectOf} machineOf={machineOf} promote={actions.promote} />
       <div {...{ [DROP.tiles]: tilesAreRows ? "rows" : "grid" }}>
         <div className="flex h-10 items-center gap-0.5 ps-2 pe-0.5">
           <span className="flex-1 font-medium text-sidebar-muted-foreground text-sm">Captains</span>

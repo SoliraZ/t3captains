@@ -112,3 +112,25 @@
     opacity: 0.45;
   }
 }
+
+/* Keep the user's sidebar material and wallpaper visible, including Cosmic Voyage. */
+.captains-team {
+  display:flex;
+  align-items:center;
+  gap:.375rem;
+  margin:.25rem .375rem;
+  font-size:.8rem;
+  color:var(--sidebar-foreground,inherit);
+}
+.captains-team :is(select,button) {
+  color:inherit;
+  background:transparent;
+  border:1px solid var(--sidebar-border,currentColor);
+  border-radius:var(--radius,.5rem);
+  padding:.35rem .5rem;
+  cursor:pointer;
+}
+.captains-team select { min-width:0; flex:1; text-overflow:ellipsis }
+.captains-team option { color:var(--popover-foreground,CanvasText); background:var(--popover,Canvas) }
+.captains-team :is(select,button):hover { background:var(--sidebar-row-hover,var(--accent)) }
+.captains-team :focus-visible { outline:2px solid var(--ring,currentColor) }
