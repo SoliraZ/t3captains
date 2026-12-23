@@ -224,6 +224,7 @@ function run(action, version) {
         if (!patch)
           throw Error("No matching patch. Current frontend retained.");
         git(checkout, "apply", join(patches, patch));
+        execFileSync(process.execPath, [join(repo, "src/integrate.mjs")], { cwd: checkout });
         cpSync(
           join(repo, "src", "captains"),
           join(checkout, "apps/web/src/components/captains"),

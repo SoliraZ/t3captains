@@ -1,3 +1,4 @@
+import type { Studio } from "./studioLogic";
 import type { EnvironmentThreadShell as Thread } from "@t3tools/client-runtime/state/models";
 import type { Captain, SidebarPartition } from "./captains.logic";
 import { LOOK_COLORS } from "./sprites";
@@ -30,9 +31,27 @@ export function snapshot(
   options: SidebarOptions,
   team: string,
   notes: Readonly<Record<string, string>>,
+  studio?: Studio,
 ) {
   return {
     format: "captains-local-v1",
+    ...(studio
+      ? {
+          appearance: {
+            profiles: Object.fromEntries(
+              captains
+                .filter((c) => studio.profiles[c.key])
+                .map((c) => [c.key, studio.profiles[c.key]!]),
+            ),
+            brands: Object.fromEntries(
+              captains
+                .map((c) => teamId(c.thread))
+                .filter((k) => studio.brands[k])
+                .map((k) => [k, studio.brands[k]!]),
+            ),
+          },
+        }
+      : {}),
     team,
     options,
     profiles: captains.map((c) => ({
@@ -87,6 +106,38 @@ export function parseBackup(text: string): Snapshot {
     for (const r of [p, ...p.crew]) {
       if (!validRef(r) || seen.has(identity(r))) bad();
       seen.add(identity(r));
+    }
+  }
+  if (b.appearance !== undefined) {
+    const record = (v: unknown) =>
+      v !== null && typeof v === "object" && !Array.isArray(v);
+    if (
+      !record(b.appearance) ||
+      !record(b.appearance.profiles) ||
+      !record(b.appearance.brands)
+    )
+      bad();
+    for (const p of Object.values(b.appearance.profiles)) {
+      if (
+        !record(p) ||
+        (p.alias !== undefined && !str(p.alias, 48)) ||
+        (p.rank !== undefined &&
+          !["Director", "Lead", "Developer", "Reviewer"].includes(p.rank)) ||
+        (p.image !== undefined && !str(p.image, 60000)) ||
+        (p.image &&
+          (!/^data:image\/png;base64,[a-zA-Z0-9+/]+=*$/.test(p.image) ||
+            p.image.length > 60000))
+      )
+        bad();
+    }
+    for (const mark of Object.values(b.appearance.brands)) {
+      if (
+        !record(mark) ||
+        !str(mark.symbol, 3) ||
+        !str(mark.color, 7) ||
+        !/^#[a-f0-9]{6}$/i.test(mark.color)
+      )
+        bad();
     }
   }
   const o = b.options;

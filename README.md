@@ -40,11 +40,23 @@ Pass one action to `.\Install-Captains.ps1 -Action`.
 
 Daily operation never pulls new Captains scripts or activates a build. It does fetch T3 source and run its build tooling. Review check.json and daily.log under the Stoffe101-Captains folder in LocalAppData. Build success checks the patch, compiled assets and file hashes. It cannot guarantee runtime compatibility. Rollback does not downgrade T3 itself. If an earlier frontend is incompatible, use **View → Restore Bundled Frontend**. No thread cleanup is added.
 
+### Right panel and team controls
+
+**Usage** lives in the thread details panel. Use the panel menu to show, hide or move Usage limits. The selected provider defaults to the current thread. Switching tabs only changes what you see. Bars always show the percentage **left**. Amber starts at 25% and red at 10%. Reset times use your device clock. Reporting depends on T3 and the provider. Expand **Account details** for usage access, pooled accounts and native controls, or open **All usage**. An expired reading waits for a new report.
+
+Select a project and use the sliders next to the team selector. The pencil starts a new chat.
+
+- **Profiles** lets you set local aliases, roles, private notes, PNG portraits, a project mark and an accent. Role order starts with the Director. Drag to override the order within a section. Reset manual order to sort by role again. These labels give agents no additional permissions.
+- **Follow the open thread’s project** switches the roster when you navigate. You can turn it off and choose teams manually. Working rows use current tool activity when T3 supplies it. Configure alerts for questions, failures, limits and completion. Desktop notifications are opt-in and may show the project and alias while T3 is in the background. Alerts require the sidebar to be running.
+- **Team** targets selected captains in one project on one machine. Review the thread titles and IDs before confirming. The frontend checks run state again before each request and skips stale targets. Actions can partially succeed. Check the results before retrying.
+- **Interrupt** stops a run and may leave partial edits. **Resume** sends a continuation in the same interrupted thread. **Finish current task only** steers a running agent with an instruction. It cannot enforce a stop or clear queued work. Progress requests and broadcasts queue behind running work or start a turn for idle recipients. Messages use your provider allowance.
+- **Apply model and reasoning** offers models from the current provider and its reported reasoning choices. Save up to six local presets per provider instance and machine. Applying a change requires an idle thread and confirmation. A provider may handle context differently after a model switch.
+
 ### Teams and recovery
 
 The team selector filters captain tiles and rows by project and machine, leaving other alerts and normal chats available. Return to All teams for the full roster. The selection and notes are local.
 
-Use **Backup** to save a JSON file of loaded profiles, active crew references, project identifiers, optional role notes and sidebar display settings. Connect all desired machines first. Treat it as private plaintext and omit secrets from notes. Import shows a preview before any writes. Matching uses the original machine, project and thread IDs. Restore reapplies profile grouping and pinning without sending a message. Unavailable, delegated and conflicting threads are skipped. Notes and display settings are imported even for unavailable profiles. Crew references are for manual review to avoid reassigning existing workers. Export your current profiles before restoring as changes are applied one by one. This does not copy chats, agent sessions, scheduled tasks or project files.
+Use **Backup → Export JSON** to save a JSON file of loaded profiles, active crew references, project identifiers, optional role notes, aliases, portraits, project marks and sidebar display settings. Connect all desired machines first. Treat it as private plaintext and omit secrets from notes. **Import JSON** shows a preview before any writes. Older profile files remain valid. Notification settings, model presets and manual drag order stay on this device. Matching uses the original machine, project and thread IDs. Restore reapplies profile grouping and pinning without sending a message. Unavailable, delegated and conflicting threads are skipped. Notes and display settings are imported even for unavailable profiles. Crew references are for manual review to avoid reassigning existing workers. Export your current profiles before restoring as changes are applied one by one. This does not copy chats, agent sessions, scheduled tasks or project files.
 
 Run `node --test features.test.mjs promotion.test.mjs` to check the release manager, backups, team filtering and promotion logic.
 
@@ -110,9 +122,9 @@ To go back, choose **View → Restore Bundled Frontend**.
 
 ### Versions
 
-Works with v0.1.17 and newer. If a new nightly changes the same lines Captains does, the installer builds the interface from the last version that fits, and you can run it again once Captains catches up.
+The right panel integration is checked against T3 Code v0.1.17. Other builds must also match the source layout in src/integrate.mjs. If a new nightly changes the same lines Captains does, the installer builds the interface from the last version that fits, and you can run it again once Captains catches up.
 
-The original author tested the installer on macOS. This fork has only been tested with mocked commands.
+The original author tested the installer on macOS. The updated frontend has been built in a separate v0.1.17 checkout. The installer and live provider commands still need verification on the target machine.
 
 ### When T3 Code updates
 

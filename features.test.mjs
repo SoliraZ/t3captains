@@ -143,3 +143,27 @@ test("user changes to the managed directory block replacement", (ctx) => {
   assert.throws(() => m.activate("2"));
   assert.equal(readFileSync(join(root, "active/custom.txt"), "utf8"), "keep");
 });
+test("local aliases and marks round-trip, foreign avatar URLs never load", () => {
+  const team = teamId(t);
+  const b = snapshot(
+    [{ ...profile, key: "lead" }],
+    opts,
+    team,
+    {},
+    {
+      profiles: {
+        lead: {
+          rank: "Director",
+          alias: "Lead",
+          image: "data:image/png;base64,QQ==",
+        },
+        other: { alias: "Hidden" },
+      },
+      brands: { [team]: { symbol: "LE", color: "#928aff" } },
+    },
+  );
+  assert.deepEqual(parseBackup(JSON.stringify(b)), b);
+  assert.equal(b.appearance.profiles.other, undefined);
+  b.appearance.profiles.lead.image = "https://invalid.example/tracker";
+  assert.throws(() => parseBackup(JSON.stringify(b)));
+});

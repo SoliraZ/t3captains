@@ -38,11 +38,11 @@ if($Action -eq 'Update'){
 }
 if($Action -ne 'Rollback' -and !$Version){
  $keys=@('HKCU:\Software\Microsoft\Windows\CurrentVersion\Uninstall\*','HKLM:\Software\Microsoft\Windows\CurrentVersion\Uninstall\*','HKLM:\Software\WOW6432Node\Microsoft\Windows\CurrentVersion\Uninstall\*')
- $found=@(Get-ItemProperty $keys -ErrorAction SilentlyContinue | Where-Object { $_.DisplayName -match '^T3 Code( \(Nightly\)| Nightly)?$' } | Select-Object -ExpandProperty DisplayVersion -Unique)
+ $found=@(Get-ItemProperty $keys -ErrorAction SilentlyContinue | Where-Object { $_.DisplayName -match '^T3 Code( \((Nightly|Beta)\)| Nightly| Beta)?( v?\d+\.\d+\.\d+([-.][\w.-]+)?)?$' } | Select-Object -ExpandProperty DisplayVersion -Unique)
  if($found.Count -ne 1){throw 'Cannot identify one T3 Code installation. Pass -Version from About T3 Code.'}
  $Version=$found[0]
 }
-if($Action -in @('Install','Activate','Rollback') -and (Get-Process -Name 'T3 Code','T3 Code (Nightly)','T3 Code Nightly' -ErrorAction SilentlyContinue)){
+if($Action -in @('Install','Activate','Rollback') -and (Get-Process -Name 'T3 Code','T3 Code (Nightly)','T3 Code Nightly','T3 Code (Beta)','T3 Code Beta' -ErrorAction SilentlyContinue)){
  throw 'Close T3 before switching builds. Stage can run while T3 is open.'
 }
 $node=(Get-Command node.exe).Source

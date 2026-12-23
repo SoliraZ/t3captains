@@ -124,6 +124,7 @@ Run this again in a day or two to catch up."
     [ -n "$patch" ] || die "Captains doesn't fit T3 Code $older. Please open an issue: https://github.com/Stoffe101/captains/issues"
   fi
   git apply "$patch"
+  node "$here/src/integrate.mjs"
   cp -R "$here/src/captains" apps/web/src/components/
   grep -qx '/dist' .git/info/exclude 2>/dev/null || { mkdir -p .git/info; echo '/dist' >> .git/info/exclude; }
   git add -A apps/web/src

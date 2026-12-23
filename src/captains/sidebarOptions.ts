@@ -5,6 +5,8 @@ import * as Schema from "effect/Schema";
 import { useLocalStorage } from "../../hooks/useLocalStorage";
 import { arrangeSidebar, type Captain, type SidebarPartition, threadKeyOf } from "./captains.logic";
 
+import { useStudio } from "./useStudio";
+import { displayOrder } from "./studioLogic";
 import { teamRoster } from "./teams";
 
 const Names = Schema.Array(Schema.String);
@@ -102,12 +104,13 @@ export function useSidebarArrangement(partition: SidebarPartition, routeThreadKe
       captain.key === routeThreadKey ||
       captain.workers.some((worker) => threadKeyOf(worker) === routeThreadKey));
   const [team, setTeam] = useLocalStorage("t3code:captains:team:v1", "", Schema.String);
+  const [studio] = useStudio();
   const roster = teamRoster(partition, team);
   const arrangement = arrangeSidebar(roster, {
     sort: options.sort,
     sectionOrder: order,
     emptySections: made,
-    captainOrder,
+    captainOrder: displayOrder(roster.captains, studio, captainOrder),
     sectionSort: (key) => prefs[key] ?? NO_SECTION_PREFS,
     isCollapsed: (key) => collapsed.includes(key),
     showsCrew,
