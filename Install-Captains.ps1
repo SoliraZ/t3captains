@@ -46,7 +46,10 @@ if($Action -in @('Install','Activate','Rollback') -and (Get-Process -Name 'T3 Co
  throw 'Close T3 before switching builds. Stage can run while T3 is open.'
 }
 $node=(Get-Command node.exe).Source
-if([int](& $node -p 'process.versions.node.split(".")[0]') -lt 24){throw 'Node.js 24 or newer is required.'}
+# Windows PowerShell 5.1 can strip embedded double quotes from native arguments.
+$nodeMajor = & $node -p 'parseInt(process.versions.node,10)'
+if($LASTEXITCODE -ne 0 -or $nodeMajor -notmatch '^[0-9]+$'){throw 'Could not determine the Node.js version.'}
+if([int]$nodeMajor -lt 24){throw 'Node.js 24 or newer is required.'}
 $env:CAPTAINS_NPM=Join-Path (Split-Path (Get-Command npm.cmd).Source) 'node_modules\npm\bin\npm-cli.js'
 if($Action -ne 'Rollback'){ $Version=$Version -replace '^v','' }
 if($Action -eq 'Daily'){

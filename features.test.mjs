@@ -11,6 +11,16 @@ import {
 } from "node:fs";
 import { stripTypeScriptTypes } from "node:module";
 import { manager } from "./builds.mjs";
+import { execFileSync } from "node:child_process";
+
+test("Windows installer detects the Node major with legacy argument quoting", () => {
+  const script = readFileSync(new URL("./Install-Captains.ps1", import.meta.url), "utf8");
+  const probe = script.match(/& \$node -p '([^']+)'/);
+  assert.ok(probe, "missing Node version probe");
+  const legacyArg = probe[1].replaceAll('"', "");
+  const major = execFileSync(process.execPath, ["-p", legacyArg], { encoding: "utf8" });
+  assert.equal(major.trim(), process.versions.node.split(".")[0]);
+});
 
 const read = (name) =>
   readFileSync(
