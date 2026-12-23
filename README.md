@@ -8,6 +8,8 @@ Permanent agents that live at the top of your T3 Code sidebar. Each one has a jo
 
 You don't fork the app. T3 Code has a menu item, **View → Use Custom Frontend…**, that loads your build of the interface into the app you already have. The app and its server keep updating like normal, and one click puts the original interface back.
 
+[Promote an existing developer](#promote-an-existing-developer-in-place) · [Build this fork](#build-this-fork)
+
 ## What you get
 
 - **Captains.** Give an agent one job and pin it as a tile. The threads it starts stay under it.
@@ -24,28 +26,41 @@ You don't fork the app. T3 Code has a menu item, **View → Use Custom Frontend�
 | --- | --- |
 | ![Hovering a captain shows its last message and its threads](media/captains.webp) | ![Making a chief of staff: ready-made captains, face, color, name, job and routine](media/new-captain.webp) |
 
-## Install
+## Promote an existing developer in place
 
-You need [T3 Code](https://t3.codes) on desktop. Paste this into any T3 Code thread, and your agent does the rest:
+This fork of [Captains](https://github.com/SoulSniper-V2/captains) makes silent promotion explicit.
+Right-click an existing top-level thread and choose **Make this a captain…**.
+Select the appearance and placement. Leave **Send a new job briefing** unchecked and
+choose **Promote in place**. The original title is read-only during promotion.
 
-```text
-Install Captains for me: https://github.com/SoulSniper-V2/captains
+- Uses the existing machine and thread ID. No new chat, model switch, prompt, or history copy.
+  Normal provider context limits, compaction and session expiry still apply.
+- Grouping can be enabled on that machine. Promotion moves the thread out of its previous
+  group, updates pinning for the chosen placement and requests auto-settle off.
+  These operations are separate. If one fails, check the thread before retrying.
+- Existing teammates stay in their threads. Only promote independent top-level developers.
+  For delegated workers, retain the original parent relationship.
+- Sending a briefing is optional and starts a turn that can consume usage.
+- Restoring the bundled frontend does not undo server-side grouping or pinning.
 
-Read install.sh first and tell me in a few lines what it does. Then run
-it. It finds my T3 Code version by itself and takes a few minutes. When
-it's done, give me the path it printed and the clicks that are left.
-```
+## Build this fork
 
-Or run it yourself:
+Use a local checkout of this fork. Review the installer before running.
+The upstream build script targets Bash and a macOS-style version lookup.
+Windows installation is unverified. In a compatible build environment use the exact
+version shown in About T3 Code, for example:
 
 ```sh
-curl -fsSL https://raw.githubusercontent.com/SoulSniper-V2/captains/main/install.sh | bash
+git clone https://github.com/Stoffe101/captains.git
+cd captains
+node --test promotion.test.mjs  # Node 24, mocked T3 commands
+bash install.sh 0.1.17          # example only, replace with your installed version
 ```
 
 Then, in T3 Code:
 
 1. Open **View → Use Custom Frontend…**
-2. Paste the path. It's already on your clipboard.
+2. Paste the build path printed by the script.
 3. Choose **Trust and Use**.
 4. For the dithered planet, pick **Moonlight** in **Settings → Appearance**.
 
@@ -59,7 +74,7 @@ To go back, choose **View → Restore Bundled Frontend**.
 
 Works with v0.1.17 and newer. If a new nightly changes the same lines Captains does, the installer builds the interface from the last version that fits, and you can run it again once Captains catches up.
 
-I've only run the installer on macOS. On Linux, add your version: `curl -fsSL https://raw.githubusercontent.com/SoulSniper-V2/captains/main/install.sh | bash -s -- 0.1.17`
+The original author tested the installer on macOS. This fork has only been tested with mocked commands.
 
 ### When T3 Code updates
 
