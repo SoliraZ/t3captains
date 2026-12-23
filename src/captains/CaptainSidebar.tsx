@@ -232,6 +232,9 @@ const dropPill = (isTarget: boolean) =>
       : "border-sidebar-border text-sidebar-muted-foreground",
   );
 
+/** Scales a badge to the smallest faces. */
+const TINY_BADGE_CLASS = "origin-bottom-right scale-75 rtl:origin-bottom-left";
+
 const refOf = (thread: Thread) => scopeThreadRef(thread.environmentId, thread.id);
 const lucideOf = (icon: ThreadGroup["icon"]): CaptainLook | undefined =>
   icon?.kind === "lucide" ? { name: icon.name, color: icon.color } : undefined;
@@ -621,6 +624,9 @@ export function CaptainSidebar(props: CaptainSidebarProps) {
     );
   };
 
+  const isSmall = options.captains === "small";
+  /** Faces only at the top, and one line for each captain below. The card has the rest. */
+  const isTiny = options.captains === "tiny";
   const captainRow = (captain: Captain) => {
     const { thread } = captain;
     const isActive = captain.key === routeThreadKey;
@@ -647,31 +653,51 @@ export function CaptainSidebar(props: CaptainSidebarProps) {
                 type="button"
                 aria-current={isActive ? "page" : undefined}
                 onClick={() => props.onOpen(refOf(thread))}
-                className="flex min-w-0 flex-1 cursor-pointer items-center gap-3 rounded-lg py-2 ps-2 text-left outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset"
+                className={cn(
+                  "flex min-w-0 flex-1 cursor-pointer items-center rounded-lg ps-2 text-left outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset",
+                  isTiny ? "gap-2 py-1" : "gap-3 py-2",
+                )}
               />
             }
           >
             <span className="relative shrink-0">
-              <PixelAvatar look={captain.look} mood={mood(captain)} className="size-9" />
-              <span className="absolute -end-1.5 -bottom-0.5 flex">
+              <PixelAvatar
+                look={captain.look}
+                mood={mood(captain)}
+                className={isTiny ? "size-5" : "size-9"}
+              />
+              <span
+                className={cn("absolute -end-1.5 -bottom-0.5 flex", isTiny && TINY_BADGE_CLASS)}
+              >
                 <PresenceBadge presence={captainPresence(captain)} />
               </span>
             </span>
-            <span className="min-w-0 flex-1">
+            <span className={cn("min-w-0 flex-1", isTiny && "flex items-baseline gap-2")}>
               <span className="block truncate font-medium text-sm" dir="auto">
                 {thread.title}
               </span>
-              <span className="block truncate text-sidebar-muted-foreground text-xs" dir="auto">
+              <span
+                className={cn(
+                  "block truncate text-sidebar-muted-foreground text-xs",
+                  isTiny && "min-w-0 flex-1",
+                )}
+                dir="auto"
+              >
                 {statusLine(captain)}
               </span>
             </span>
           </ThreadHoverCardTrigger>
-          <span className="flex shrink-0 flex-col items-end gap-0.5 ps-1.5 pe-2">
+          <span
+            className={cn(
+              "flex shrink-0 ps-1.5 pe-2",
+              isTiny ? "flex-row-reverse items-center gap-1.5" : "flex-col items-end gap-0.5",
+            )}
+          >
             <span className={TIME_CLASS}>
               {jump ?? <RelativeTimeLabel timestamp={activityOf(thread)} />}
             </span>
             <span className="flex h-4 items-center gap-1.5">
-              {next ? (
+              {next && !isTiny ? (
                 <span
                   className={cn(TIME_CLASS, "flex items-center gap-1 text-2xs")}
                   aria-label={`Next run ${nextRunLabel(next, now)}`}
@@ -689,11 +715,11 @@ export function CaptainSidebar(props: CaptainSidebarProps) {
     );
   };
 
-  const isSmall = options.captains === "small";
   const captainTile = (captain: Captain) => {
     const { thread } = captain;
     const isActive = captain.key === routeThreadKey;
     const presence = captainPresence(captain);
+    const jump = props.jumpLabels?.get(captain.key);
     return (
       <div
         key={captain.key}
@@ -725,12 +751,17 @@ export function CaptainSidebar(props: CaptainSidebarProps) {
             <button
               type="button"
               aria-current={isActive ? "page" : undefined}
+              {...(isTiny ? { "aria-label": thread.title } : {})}
               onClick={() => props.onOpen(refOf(thread))}
               onContextMenu={(event) => void captainMenu(event, captain)}
               className={cn(
                 ROW_CLASS,
                 "relative flex-col overflow-hidden rounded-xl",
-                isSmall ? "gap-1 px-0.5 pt-2 pb-1.5" : "gap-1.5 px-1 pt-3 pb-2",
+                isTiny
+                  ? "px-0.5 py-1.5"
+                  : isSmall
+                    ? "gap-1 px-0.5 pt-2 pb-1.5"
+                    : "gap-1.5 px-1 pt-3 pb-2",
                 isActive && OPEN_CLASS,
               )}
             />
@@ -749,23 +780,29 @@ export function CaptainSidebar(props: CaptainSidebarProps) {
             <PixelAvatar
               look={captain.look}
               mood={mood(captain)}
-              className={isSmall ? "size-8" : "size-12"}
+              className={isTiny ? "size-7" : isSmall ? "size-8" : "size-12"}
             />
-            <span className="absolute -end-1.5 bottom-0 flex">
+            <span className={cn("absolute -end-1.5 bottom-0 flex", isTiny && TINY_BADGE_CLASS)}>
               <PresenceBadge presence={presence} />
             </span>
           </span>
-          <span
-            className={cn(
-              "relative w-full truncate text-center font-medium",
-              isSmall ? "text-xs" : "text-sm",
-            )}
-            dir="auto"
-          >
-            {props.jumpLabels?.get(captain.key) ?? thread.title}
-          </span>
+          {isTiny && !jump ? null : (
+            <span
+              className={cn(
+                "relative w-full truncate text-center font-medium",
+                isTiny
+                  ? "absolute inset-x-0 bottom-0 bg-sidebar/80 text-2xs"
+                  : isSmall
+                    ? "text-xs"
+                    : "text-sm",
+              )}
+              dir="auto"
+            >
+              {jump ?? thread.title}
+            </span>
+          )}
         </ThreadHoverCardTrigger>
-        {captain.workers.length > 0 ? (
+        {captain.workers.length > 0 && !isTiny ? (
           <span className="absolute end-1 top-1">{crewToggle(captain)}</span>
         ) : null}
       </div>
@@ -1057,9 +1094,11 @@ export function CaptainSidebar(props: CaptainSidebarProps) {
           <div
             className={cn(
               "grid gap-1.5 pb-1",
-              isSmall
-                ? "grid-cols-[repeat(auto-fill,minmax(3.25rem,1fr))]"
-                : "grid-cols-[repeat(auto-fill,minmax(4.5rem,1fr))]",
+              isTiny
+                ? "grid-cols-[repeat(auto-fill,minmax(2.25rem,1fr))]"
+                : isSmall
+                  ? "grid-cols-[repeat(auto-fill,minmax(3.25rem,1fr))]"
+                  : "grid-cols-[repeat(auto-fill,minmax(4.5rem,1fr))]",
             )}
           >
             {tiles.map(captainTile)}

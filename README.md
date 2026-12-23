@@ -18,7 +18,7 @@ You don't fork the app. T3 Code has a menu item, **View â†’ Use Custom Frontendâ
 - **Hover for the news.** What a captain is doing right now, the last thing it said, and what its crew is up to.
 - **Sections.** Group threads by hand, with an icon and a color. Running threads collect under Working.
 - **Routines and a calendar.** Wake a captain on a schedule and see the week ahead.
-- **A Customize panel.** Big tiles, small tiles or a list. Full, compact or one-line threads. Turn off what you don't want.
+- **A Customize panel.** Big tiles, small tiles, tiny faces or a list. Full, compact or one-line threads. Turn off what you don't want.
 
 | | |
 | --- | --- |

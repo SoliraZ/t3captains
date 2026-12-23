@@ -25,6 +25,7 @@ export const SORTS: ReadonlyArray<{ readonly value: SectionSort; readonly label:
 const CAPTAIN_SIZES = [
   { value: "large", label: "Large" },
   { value: "small", label: "Small" },
+  { value: "tiny", label: "Tiny" },
   { value: "list", label: "List" },
 ] as const;
 

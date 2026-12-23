@@ -430,6 +430,37 @@ export const openThreads = (threads: ReadonlyArray<Thread>, now: string) =>
     .filter((thread) => isOwnRow(thread) && isOpen(thread, now))
     .toSorted((a, b) => b.updatedAt.localeCompare(a.updatedAt));
 
+/** Where a captain keeps its notes: in its own folder, or out of the way of a repository. */
+const notesPath = (threadId: ThreadId, inProject: boolean) =>
+  inProject ? `~/.t3-captains/${captainGroupId(threadId)}/CAPTAIN.md` : "CAPTAIN.md in this folder";
+
+/** Tells a captain that the user gave it another project. */
+export function projectNote(input: {
+  readonly threadId: ThreadId;
+  readonly from: { readonly project: string | null; readonly folder: string | null };
+  readonly to: string | null;
+}): string {
+  const { threadId, from, to } = input;
+  const oldNotes =
+    from.project !== null
+      ? notesPath(threadId, true)
+      : from.folder
+        ? `${from.folder.replace(/[\\/]+$/u, "")}/CAPTAIN.md`
+        : "your old folder";
+  const notesMoved = (from.project === null) !== (to === null);
+  const moved =
+    to === null
+      ? `I took you out of the project${from.project === null ? "" : ` ${from.project}`}. You have a folder of your own now, and it`
+      : `I moved you ${from.project === null ? "" : `from the project ${from.project} `}to the project ${to}. Its folder`;
+  return `${moved} is your working folder from here on. Your scheduled tasks came with you. Threads you already started stay where they are.
+
+${
+  notesMoved
+    ? `Keep your notes in ${notesPath(threadId, to !== null)} from now on. Copy over what you have in ${oldNotes}, then add this change.`
+    : "Add this change to your notes."
+} Your job is the same. Reply with one short line and wait for me.`;
+}
+
 export function captainBrief(input: {
   readonly threadId: ThreadId;
   readonly traits: Pick<CaptainTraits, "role" | "look" | "section"> & { readonly name: string };
@@ -440,10 +471,9 @@ export function captainBrief(input: {
 }): string {
   const { name, role } = input.traits;
   const group = captainGroup(input.threadId, input.traits);
-  const notes =
-    input.project === null
-      ? "CAPTAIN.md in this folder"
-      : `~/.t3-captains/${group.id}/CAPTAIN.md, outside the repository`;
+  const notes = `${notesPath(input.threadId, input.project !== null)}${
+    input.project === null ? "" : ", outside the repository"
+  }`;
   return `You are ${name}, a captain in T3 Code: a permanent agent that owns one job. This thread is your home and never ends. The user comes back here to talk to you, and expects you to run your job, not to wait to be told each step.
 
 ## Your job${role ? `: ${role}` : ""}

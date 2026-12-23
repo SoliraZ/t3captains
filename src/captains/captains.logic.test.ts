@@ -13,6 +13,7 @@ import {
   partitionSidebar,
   placeBefore,
   previewText,
+  projectNote,
   sortThreads,
   threadKeyOf,
   WORKING_KEY,
@@ -138,6 +139,25 @@ describe("captains", () => {
       routine: null,
     });
     expect(brief).toContain("send the result to thread cap-7 ");
+  });
+
+  it("tells a captain it moved, and where its notes go", () => {
+    const threadId = ThreadId.make("cap-7");
+    const own = { project: null, folder: "/scratch/cap/" };
+    const intoProject = projectNote({ threadId, from: own, to: "web" });
+    expect(intoProject).toContain("I moved you to the project web. Its folder is");
+    expect(intoProject).toContain("notes in ~/.t3-captains/captain-cap-7/CAPTAIN.md from now on");
+    expect(intoProject).toContain("what you have in /scratch/cap/CAPTAIN.md,");
+
+    const between = projectNote({ threadId, from: { project: "web", folder: null }, to: "api" });
+    expect(between).toContain("I moved you from the project web to the project api.");
+    expect(between).not.toContain("Copy over");
+
+    const out = projectNote({ threadId, from: { project: "web", folder: null }, to: null });
+    expect(out).toContain(
+      "I took you out of the project web. You have a folder of your own now, and it is your",
+    );
+    expect(out).toContain("what you have in ~/.t3-captains/captain-cap-7/CAPTAIN.md,");
   });
 
   it("says what an agent is doing", () => {

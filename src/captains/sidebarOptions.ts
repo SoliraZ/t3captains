@@ -11,7 +11,7 @@ const NO_NAMES: ReadonlyArray<string> = [];
 const Sort = Schema.Literals(["recent", "name", "created", "manual"]);
 const RowStyle = Schema.Literals(["full", "compact", "line"]);
 export type RowStyle = typeof RowStyle.Type;
-const CaptainSize = Schema.Literals(["large", "small", "list"]);
+const CaptainSize = Schema.Literals(["large", "small", "tiny", "list"]);
 export type CaptainSize = typeof CaptainSize.Type;
 
 // The later fields have defaults, so options saved by an earlier version still load.

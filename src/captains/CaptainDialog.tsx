@@ -19,6 +19,7 @@ import { providerInstanceEntriesFor } from "../../providerInstances";
 import { useProjects } from "../../state/entities";
 import { useEnvironments } from "../../state/environments";
 import { useManagedPolicy } from "../../state/managedPolicy";
+import { canMoveThreadWorkspace } from "../../state/threadWorkspace";
 import { providersIgnoringCheckedAtAtom } from "../../state/server";
 import { ProviderModelPicker } from "../chat/ProviderModelPicker";
 import { EnvironmentMachineIcon } from "../EnvironmentMachineIcon";
@@ -129,7 +130,7 @@ export function CaptainDialog(props: {
 }) {
   const { captain, promote: promoted } = props;
   const isNew = captain === null && promoted === null;
-  const { create, edit, promote } = useCaptainActions();
+  const { create, edit, changeProject, promote } = useCaptainActions();
   const environments = useEnvironments().environments.filter(
     (entry) => entry.connection.phase === "connected" && entry.serverConfig !== null,
   );
@@ -151,19 +152,29 @@ export function CaptainDialog(props: {
         ? PLACE_TILE
         : PLACE_ROW,
   );
-  const [projectId, setProjectId] = useState(NO_PROJECT);
   const [picked, setPicked] = useState<ModelSelection | null>(null);
   const [busy, setBusy] = useState(false);
 
   const { scratchWorkspaceRootFor } = useScratchProject();
-  const canSkipProject =
-    environment !== undefined && scratchWorkspaceRootFor(environment.environmentId) !== null;
+  // A captain stays on its machine, also while that machine is away.
+  const projectsOn = captain?.thread.environmentId ?? environment?.environmentId;
+  const canSkipProject = projectsOn !== undefined && scratchWorkspaceRootFor(projectsOn) !== null;
   const allProjects = useProjects();
+  /** Where the captain lives now. */
+  const [home, setHome] = useState<string>(() => {
+    const current = allProjects.find(
+      (candidate) =>
+        candidate.id === captain?.thread.projectId &&
+        candidate.environmentId === captain.thread.environmentId,
+    );
+    return current && !current.isScratch ? current.id : NO_PROJECT;
+  });
+  const [projectId, setProjectId] = useState(home);
   const projects = allProjects.filter(
     (project) =>
-      project.environmentId === environment?.environmentId &&
+      project.environmentId === projectsOn &&
       !project.isScratch &&
-      project.archivedAt == null,
+      (project.archivedAt == null || project.id === home),
   );
   const project = projects.find((candidate) => candidate.id === projectId) ?? null;
 
@@ -207,6 +218,15 @@ export function CaptainDialog(props: {
     };
     setBusy(true);
     if (captain) {
+      // First, because the server refuses while the captain works, and then nothing has changed.
+      if (projectId !== home) {
+        const from = projects.find((candidate) => candidate.id === home)?.title ?? null;
+        if (!(await changeProject(captain, from, project))) {
+          setBusy(false);
+          return;
+        }
+        setHome(projectId);
+      }
       if (await edit(captain, traits)) props.onClose();
       else setBusy(false);
       return;
@@ -252,6 +272,27 @@ export function CaptainDialog(props: {
       : value === PLACE_ROW
         ? "Top, as a row"
         : value.slice(IN_SECTION.length);
+
+  const projectSelect = (
+    <Select
+      value={project?.id ?? NO_PROJECT}
+      onValueChange={(next) => setProjectId(next ?? NO_PROJECT)}
+    >
+      <SelectTrigger id="captain-project">
+        <SelectValue>{project?.title ?? "No project, own folder"}</SelectValue>
+      </SelectTrigger>
+      <SelectPopup>
+        <SelectItem value={NO_PROJECT} disabled={!canSkipProject}>
+          No project, own folder
+        </SelectItem>
+        {projects.map((candidate) => (
+          <SelectItem key={candidate.id} value={candidate.id}>
+            {candidate.title}
+          </SelectItem>
+        ))}
+      </SelectPopup>
+    </Select>
+  );
 
   return (
     <Dialog
@@ -379,24 +420,7 @@ export function CaptainDialog(props: {
                         ? { hint: "Pick the project it looks after." }
                         : {})}
                     >
-                      <Select
-                        value={project?.id ?? NO_PROJECT}
-                        onValueChange={(next) => setProjectId(next ?? NO_PROJECT)}
-                      >
-                        <SelectTrigger id="captain-project">
-                          <SelectValue>{project?.title ?? "No project, own folder"}</SelectValue>
-                        </SelectTrigger>
-                        <SelectPopup>
-                          <SelectItem value={NO_PROJECT} disabled={!canSkipProject}>
-                            No project, own folder
-                          </SelectItem>
-                          {projects.map((candidate) => (
-                            <SelectItem key={candidate.id} value={candidate.id}>
-                              {candidate.title}
-                            </SelectItem>
-                          ))}
-                        </SelectPopup>
-                      </Select>
+                      {projectSelect}
                     </Field>
                   </div>
                   <Field label="Model">
@@ -437,6 +461,19 @@ export function CaptainDialog(props: {
                     />
                   </Field>
                 </>
+              ) : null}
+              {captain && canMoveThreadWorkspace(captain.thread) ? (
+                <Field
+                  label="Project"
+                  htmlFor="captain-project"
+                  {...(projectId === home
+                    ? {}
+                    : {
+                        hint: "Its chat and routines move too, and it gets a message about it. Threads it already started stay where they are.",
+                      })}
+                >
+                  {projectSelect}
+                </Field>
               ) : null}
               <Field label="Show in" htmlFor="captain-place">
                 <Select value={place} onValueChange={(next) => next && setPlace(next)}>

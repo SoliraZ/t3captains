@@ -30,6 +30,7 @@ import {
   captainGroup,
   type CaptainLook,
   type CaptainTraits,
+  projectNote,
   type Section,
   sectionKeyOf,
 } from "./captains.logic";
@@ -64,6 +65,7 @@ export function useCaptainActions() {
   const pin = useOrchestrationCommand(threadEnvironment.pin, QUIET);
   const unpin = useOrchestrationCommand(threadEnvironment.unpin, QUIET);
   const openScratch = useAtomCommand(projectEnvironment.openScratch, QUIET);
+  const moveWorkspace = useAtomCommand(projectEnvironment.moveThreadWorkspace, QUIET);
   const updateSettings = useAtomCommand(serverEnvironment.updateSettings, QUIET);
   const upsertTask = useAtomCommand(serverEnvironment.upsertScheduledTask, QUIET);
   const setTaskEnabled = useAtomCommand(serverEnvironment.setScheduledTaskEnabled, QUIET);
@@ -254,6 +256,46 @@ export function useCaptainActions() {
     return grouped && pinned;
   };
 
+  /** Moves a captain and its routines to another project, or to a folder of its own. */
+  const changeProject = async (
+    { thread }: Captain,
+    from: string | null,
+    to: NewCaptain["project"],
+  ): Promise<boolean> => {
+    const { environmentId } = thread;
+    const moved = await moveWorkspace({
+      environmentId,
+      input: {
+        threadId: thread.id,
+        target: to === null ? { type: "scratch" } : { type: "project", projectId: to.id },
+      },
+    });
+    if (!landed("Could not change the project", moved)) return false;
+    landed(
+      "The captain moved, but could not be told",
+      await startTurn({
+        environmentId,
+        input: {
+          threadId: thread.id,
+          message: {
+            messageId: newMessageId(),
+            role: "user",
+            text: projectNote({
+              threadId: thread.id,
+              from: { project: from, folder: thread.worktreePath },
+              to: to?.title ?? null,
+            }),
+            attachments: [],
+          },
+          modelSelection: thread.modelSelection,
+          runtimeMode: thread.runtimeMode,
+          interactionMode: thread.interactionMode,
+        },
+      }),
+    );
+    return true;
+  };
+
   /** Makes an existing thread a captain. With a job, it gets the same brief as a new one. */
   const promote = async (
     thread: Thread,
@@ -371,6 +413,7 @@ export function useCaptainActions() {
   return {
     create,
     edit,
+    changeProject,
     placeCaptain,
     promote,
     joinCrew,
