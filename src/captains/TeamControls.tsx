@@ -10,6 +10,7 @@ import { useLocalStorage } from "../../hooks/useLocalStorage";
 import { Button } from "../ui/button";
 import { Textarea } from "../ui/textarea";
 import type { Captain } from "./captains.logic";
+import { PickList } from "./PickList";
 import {
   eligible,
   commands,
@@ -101,39 +102,34 @@ function ModelControls({
           ))}
         </div>
       )}
-      <label>
+      <div>
         Model
-        <select
+        <PickList
+          className="mt-1.5"
+          label="Model"
           value={slug}
-          onChange={(e) => {
-            pick(e.target.value);
+          fallback={slug + " unavailable"}
+          choices={entry.models.map((m) => ({ value: m.slug, label: m.name }))}
+          onPick={(next) => {
+            pick(next);
             setLevel("");
           }}
-        >
-          {!model && (
-            <option value={slug} disabled>
-              {slug} unavailable
-            </option>
-          )}
-          {entry.models.map((m) => (
-            <option key={m.slug} value={m.slug}>
-              {m.name}
-            </option>
-          ))}
-        </select>
-      </label>
+        />
+      </div>
       {descriptor?.type === "select" ? (
-        <label>
+        <div>
           Reasoning
-          <select value={effort} onChange={(e) => setLevel(e.target.value)}>
-            <option value="">Provider default</option>
-            {descriptor.options.map((o) => (
-              <option key={o.id} value={o.id}>
-                {o.label}
-              </option>
-            ))}
-          </select>
-        </label>
+          <PickList
+            className="mt-1.5"
+            label="Reasoning"
+            value={effort}
+            choices={[
+              { value: "", label: "Provider default" },
+              ...descriptor.options.map((o) => ({ value: o.id, label: o.label })),
+            ]}
+            onPick={setLevel}
+          />
+        </div>
       ) : (
         <p>No adjustable reasoning levels reported for this model.</p>
       )}
@@ -267,23 +263,20 @@ export function TeamControls({ members, run, busy, lock }: Props) {
     );
   return (
     <div className="cp-stack">
-      <label>
+      <div>
         Team action
-        <select
+        <PickList
+          className="mt-1.5"
+          label="Team action"
           value={action}
-          onChange={(e) => {
-            choose(e.target.value as Action);
+          choices={Object.entries(commands).map(([value, label]) => ({ value, label }))}
+          onPick={(next) => {
+            choose(next as Action);
             set([]);
             report("");
           }}
-        >
-          {Object.entries(commands).map(([k, v]) => (
-            <option key={k} value={k}>
-              {v}
-            </option>
-          ))}
-        </select>
-      </label>
+        />
+      </div>
       {members.map((c) => {
         const disabled = action !== "model" && !eligible(c.thread, action);
         return (

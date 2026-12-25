@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { Button } from "../ui/button";
 import { Textarea } from "../ui/textarea";
+import { PickList } from "./PickList";
 import { useStudio } from "./useStudio";
 import {
   ranks,
@@ -121,19 +122,16 @@ export function TeamSettings({
                   onChange={(e) => edit(c.key, { alias: e.target.value })}
                 />
               </label>
-              <label>
+              <div>
                 Role
-                <select
+                <PickList
+                  className="mt-1.5"
+                  label="Role"
                   value={info.rank}
-                  onChange={(e) =>
-                    edit(c.key, { rank: e.target.value as typeof info.rank })
-                  }
-                >
-                  {ranks.map((r) => (
-                    <option key={r}>{r}</option>
-                  ))}
-                </select>
-              </label>
+                  choices={ranks.map((r) => ({ value: r, label: r }))}
+                  onPick={(next) => edit(c.key, { rank: next as typeof info.rank })}
+                />
+              </div>
               <label>
                 Private notes
                 <Textarea

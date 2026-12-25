@@ -122,24 +122,17 @@
   font-size: 0.8rem;
   color: var(--sidebar-foreground, inherit);
 }
-.captains-team :is(select, button) {
+.captains-team > button {
   color: inherit;
   background: transparent;
   border: 1px solid var(--sidebar-border, currentColor);
   border-radius: var(--radius, 0.5rem);
   padding: 0.35rem 0.5rem;
+  font-size: 0.8rem;
+  box-shadow: none;
   cursor: pointer;
 }
-.captains-team select {
-  min-width: 0;
-  flex: 1;
-  text-overflow: ellipsis;
-}
-.captains-team option {
-  color: var(--popover-foreground, CanvasText);
-  background: var(--popover, Canvas);
-}
-.captains-team :is(select, button):hover {
+.captains-team > button:is(:hover, [data-popup-open]) {
   background: var(--sidebar-row-hover, var(--accent));
 }
 .captains-team :focus-visible {
@@ -156,9 +149,11 @@
   height: 30px;
   padding: 0 6px;
 }
-.captains-team select {
-  height: 30px;
-  padding-block: 0;
+.captains-team > [data-slot="select-trigger"] {
+  flex: 1;
+  min-height: 0;
+  justify-content: space-between;
+  padding: 0 8px;
 }
 .captains-team > button[aria-label="New chat"] {
   background: var(--primary);
@@ -191,7 +186,7 @@
   grid-template-columns: minmax(0, 1fr);
   gap: 12px;
 }
-.cp-dialog :is(select, input[type="text"], input[type="color"]),
+.cp-dialog :is(input[type="text"], input[type="color"]),
 .cp-pill,
 .cp-review {
   display: block;
@@ -204,10 +199,6 @@
   width: 100%;
   margin-top: 5px;
 }
-.cp-dialog select option {
-  background: var(--popover);
-  color: var(--popover-foreground);
-}
 .cp-dialog input[type="color"] {
   height: 37px;
   min-width: 60px;
@@ -216,7 +207,7 @@
 .cp-dialog input {
   accent-color: var(--primary);
 }
-.cp-dialog :is(button, summary, .cp-pill, select) {
+.cp-dialog :is(button, summary, .cp-pill) {
   cursor: pointer;
 }
 .cp-dialog :is(button, input):disabled,

@@ -1,4 +1,5 @@
 import { Download, Upload, Settings2, SquarePen } from "lucide-react";
+import { PickList } from "./PickList";
 import { TeamSettings } from "./TeamSettings";
 import { TeamControls, type Runner } from "./TeamControls";
 import { useStudio } from "./useStudio";
@@ -166,18 +167,16 @@ export function TeamPanel({
   }
   return (
     <div className="captains-team">
-      <select
-        aria-label="Captain team"
+      <PickList
+        label="Captain team"
         value={team}
-        onChange={(e) => select(e.target.value)}
-      >
-        <option value="">All teams</option>
-        {[...teams].map(([id, label]) => (
-          <option key={id} value={id}>
-            {label}
-          </option>
-        ))}
-      </select>
+        fallback="All teams"
+        choices={[
+          { value: "", label: "All teams" },
+          ...[...teams].map(([value, label]) => ({ value, label })),
+        ]}
+        onPick={select}
+      />
       <button
         type="button"
         title="New chat"
