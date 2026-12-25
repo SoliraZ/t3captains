@@ -215,6 +215,12 @@
   opacity: 0.52;
   cursor: default;
 }
+.cp-check {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  cursor: pointer;
+}
 .cp-options,
 .cp-tabs,
 .cp-recipient {

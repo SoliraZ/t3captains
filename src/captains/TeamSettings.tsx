@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { Button } from "../ui/button";
+import { Checkbox } from "../ui/checkbox";
 import { Textarea } from "../ui/textarea";
 import { PickList } from "./PickList";
 import { useStudio } from "./useStudio";
@@ -191,12 +192,11 @@ export function TeamSettings({
           ["glow", "Animate working portraits"],
         ] as const
       ).map(([k, label]) => (
-        <label key={k}>
-          <input
-            type="checkbox"
+        <label key={k} className="cp-check">
+          <Checkbox
             checked={p[k]}
-            onChange={(e) => patch({ [k]: e.target.checked })}
-          />{" "}
+            onCheckedChange={(checked) => patch({ [k]: checked })}
+          />
           {label}
         </label>
       ))}
@@ -207,23 +207,21 @@ export function TeamSettings({
         failed: "Errors",
         finished: "Completed runs",
       }).map(([k, label]) => (
-        <label key={k}>
-          <input
-            type="checkbox"
+        <label key={k} className="cp-check">
+          <Checkbox
             checked={!!p.alerts[k]}
-            onChange={(e) =>
-              patch({ alerts: { ...p.alerts, [k]: e.target.checked } })
+            onCheckedChange={(checked) =>
+              patch({ alerts: { ...p.alerts, [k]: checked } })
             }
-          />{" "}
+          />
           {label}
         </label>
       ))}
-      <label>
-        <input
-          type="checkbox"
+      <label className="cp-check">
+        <Checkbox
           checked={p.desktop}
-          onChange={async (e) => {
-            if (!e.target.checked) {
+          onCheckedChange={async (checked) => {
+            if (!checked) {
               patch({ desktop: false });
               return;
             }
@@ -241,7 +239,7 @@ export function TeamSettings({
               "Desktop notifications unavailable. In-app alerts still work.",
             );
           }}
-        />{" "}
+        />
         Also notify on desktop while T3 is in the background
       </label>
       <p role="status">{error}</p>

@@ -24,6 +24,7 @@ import { providersIgnoringCheckedAtAtom } from "../../state/server";
 import { ProviderModelPicker } from "../chat/ProviderModelPicker";
 import { EnvironmentMachineIcon } from "../EnvironmentMachineIcon";
 import { Button } from "../ui/button";
+import { Checkbox } from "../ui/checkbox";
 import {
   Dialog,
   DialogDescription,
@@ -373,8 +374,7 @@ export function CaptainDialog(props: {
               {promoted ? (
                 <div className="grid gap-2 text-sm">
                   <label className="flex items-center gap-2">
-                    <input type="checkbox" checked={sendBrief}
-                      onChange={(event) => setSendBrief(event.target.checked)} />
+                    <Checkbox checked={sendBrief} onCheckedChange={setSendBrief} />
                     Send a new job briefing and start a turn
                   </label>
                   {!sendBrief ? (

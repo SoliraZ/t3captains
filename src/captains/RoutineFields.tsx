@@ -6,6 +6,7 @@ import { scheduleLabel, weekdayShortLabel } from "../settings/scheduledTasksSett
 import { Input } from "../ui/input";
 import { Select, SelectItem, SelectPopup, SelectTrigger, SelectValue } from "../ui/select";
 import { Textarea } from "../ui/textarea";
+import { PickList } from "./PickList";
 import type { Cadence, RoutineDraft } from "./routines";
 
 const CADENCES: ReadonlyArray<{ readonly value: Cadence; readonly label: string }> = [
@@ -24,6 +25,35 @@ export function useScheduleLabel() {
     if (hours >= 1 && Number.isInteger(hours)) return hours === 1 ? "Hourly" : `Every ${hours} h`;
     return scheduleLabel(schedule, timestampFormat, timeZone, runAt, m);
   };
+}
+
+const steps = (count: number, step: number) =>
+  Array.from({ length: count }, (_, index) => String(index * step).padStart(2, "0"));
+const HOURS = steps(24, 1).map((value) => ({ value, label: `${value} h` }));
+const MINUTES = steps(12, 5);
+
+/** A 24-hour time in two themed lists. A minute between two steps stays available. */
+function TimePick(props: { readonly value: string; readonly onPick: (next: string) => void }) {
+  const [hour = "09", minute = "00"] = props.value.split(":");
+  const minutes = MINUTES.includes(minute) ? MINUTES : [...MINUTES, minute].sort();
+  return (
+    <div className="flex shrink-0 gap-1">
+      <PickList
+        className="w-19"
+        label="Hour"
+        value={hour}
+        choices={HOURS}
+        onPick={(next) => props.onPick(`${next}:${minute}`)}
+      />
+      <PickList
+        className="w-16"
+        label="Minute"
+        value={minute}
+        choices={minutes.map((value) => ({ value, label: value }))}
+        onPick={(next) => props.onPick(`${hour}:${next}`)}
+      />
+    </div>
+  );
 }
 
 /** `none` adds a "No routine" choice, which `value: null` stands for. */
@@ -88,13 +118,7 @@ export function RoutineFields(props: {
             onChange={(event) => patch({ everyHours: Number(event.target.value) })}
           />
         ) : (
-          <Input
-            type="time"
-            aria-label="Time"
-            className="w-32"
-            value={value.timeOfDay}
-            onChange={(event) => patch({ timeOfDay: event.target.value })}
-          />
+          <TimePick value={value.timeOfDay} onPick={(timeOfDay) => patch({ timeOfDay })} />
         )}
       </div>
       {value === null ? null : (

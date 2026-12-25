@@ -8,6 +8,7 @@ import { providersIgnoringCheckedAtAtom } from "../../state/server";
 import { useEnvironmentSettings } from "../../hooks/useSettings";
 import { useLocalStorage } from "../../hooks/useLocalStorage";
 import { Button } from "../ui/button";
+import { Checkbox } from "../ui/checkbox";
 import { Textarea } from "../ui/textarea";
 import type { Captain } from "./captains.logic";
 import { PickList } from "./PickList";
@@ -281,14 +282,12 @@ export function TeamControls({ members, run, busy, lock }: Props) {
         const disabled = action !== "model" && !eligible(c.thread, action);
         return (
           <label className="cp-recipient" key={c.key} title={c.thread.title}>
-            <input
-              type={action === "model" ? "radio" : "checkbox"}
-              name="recipients"
+            <Checkbox
               disabled={disabled}
               checked={selected.includes(c.key)}
-              onChange={(e) =>
+              onCheckedChange={(checked) =>
                 set(
-                  e.target.checked
+                  checked
                     ? action === "model"
                       ? [c.key]
                       : [...selected, c.key]

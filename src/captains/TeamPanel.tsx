@@ -15,6 +15,7 @@ import {
   DialogPopup,
   DialogTitle,
 } from "../ui/dialog";
+import { Tooltip, TooltipPopup, TooltipTrigger } from "../ui/tooltip";
 
 import type { CaptainSidebarProps } from "./CaptainSidebar";
 import { captainGroupId, isOwnRow, type Captain } from "./captains.logic";
@@ -177,27 +178,39 @@ export function TeamPanel({
         ]}
         onPick={select}
       />
-      <button
-        type="button"
-        title="New chat"
-        aria-label="New chat"
-        onClick={newChat}
-      >
-        <SquarePen size={15} />
-      </button>
-      <button
-        title="Team controls, profiles and backups"
-        aria-label="Team controls, profiles and backups"
-        type="button"
-        onClick={() => {
-          setStatus("");
-          setBackup(null);
-          go("Team");
-          setOpen(true);
-        }}
-      >
-        <Settings2 size={15} />
-      </button>
+      <Tooltip>
+        <TooltipTrigger
+          render={
+            <button
+              type="button"
+              aria-label="New chat"
+              onClick={newChat}
+            />
+          }
+        >
+          <SquarePen size={15} />
+        </TooltipTrigger>
+        <TooltipPopup>New chat</TooltipPopup>
+      </Tooltip>
+      <Tooltip>
+        <TooltipTrigger
+          render={
+            <button
+              aria-label="Team controls, profiles and backups"
+              type="button"
+              onClick={() => {
+                setStatus("");
+                setBackup(null);
+                go("Team");
+                setOpen(true);
+              }}
+            />
+          }
+        >
+          <Settings2 size={15} />
+        </TooltipTrigger>
+        <TooltipPopup>Team controls, profiles and backups</TooltipPopup>
+      </Tooltip>
       <button
         type="button"
         onClick={() => {
