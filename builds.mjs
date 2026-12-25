@@ -153,7 +153,7 @@ function run(action, version) {
     }
     const git = (cwd, ...args) =>
       execFileSync("git", args, { cwd, encoding: "utf8" }).trim();
-    const remote = "https://github.com/SoliraZ/captains.git";
+    const remote = "https://github.com/SoliraZ/t3captains.git";
     const source = hash(JSON.stringify(files(join(repo, "src"))));
     const s = mgr.read();
     const active = s.current && mgr.verify(s.current),

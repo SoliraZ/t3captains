@@ -1,4 +1,4 @@
-# Captains
+# t3captains
 
 Permanent agents that live at the top of your T3 Code sidebar. Each one has a job, a face, and its own crew of threads.
 
@@ -17,8 +17,8 @@ You don't fork the app. T3 Code has a menu item, **View → Use Custom Frontend�
 Use a short checkout path for Windows. The installer uses your signed-in account. Review the code first because T3 grants frontends desktop access. Git and Node 24+ with npm are required. The optional `-Bootstrap` switch uses WinGet to install missing Git and Node. No theme files or T3 settings are written by this installer.
 
 ```powershell
-git clone https://github.com/SoliraZ/captains.git
-Set-Location captains
+git clone https://github.com/SoliraZ/t3captains.git
+Set-Location t3captains
 .\Install-Captains.ps1 -Action Stage
 # Once the build is ready, close T3 before activation.
 .\Install-Captains.ps1 -Action Activate
@@ -103,8 +103,8 @@ Windows installation is unverified. In a compatible build environment use the ex
 version shown in About T3 Code, for example:
 
 ```sh
-git clone https://github.com/SoliraZ/captains.git
-cd captains
+git clone https://github.com/SoliraZ/t3captains.git
+cd t3captains
 node --test promotion.test.mjs  # Node 24, mocked T3 commands
 bash install.sh 0.1.17          # example only, replace with your installed version
 ```
@@ -152,4 +152,4 @@ Known gaps: the new text is English only, and it doesn't pass T3 Code's own lint
 
 To [Julius Marminge](https://github.com/juliusmarminge), who built [custom frontends](https://github.com/pingdotgg/t3code/pull/51214), and to Theo and everyone at T3 Tools for keeping T3 Code open source.
 
-MIT. Captains is © 2026 SoulSniper-V2. It's built on T3 Code's source, © 2026 T3 Tools Inc., so both names are in the license. See [LICENSE](LICENSE). The license covers the code, not the T3 Code name or logo.
+MIT. Captains is © 2026 SoulSniper-V2. The additions are © 2026 Stoffe101 and SoliraZ. It's built on T3 Code's source, © 2026 T3 Tools Inc., so every name is in the license. See [LICENSE](LICENSE). The license covers the code, not the T3 Code name or logo.

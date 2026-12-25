@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Builds Captains against the T3 Code version you have installed.
-#   curl -fsSL https://raw.githubusercontent.com/SoliraZ/captains/main/install.sh | bash
+#   curl -fsSL https://raw.githubusercontent.com/SoliraZ/t3captains/main/install.sh | bash
 #   ./install.sh                 the same, from a clone
 #   ./install.sh 0.1.17          for a version it can't find by itself
 #   CAPTAINS_DIR=~/somewhere ./install.sh
@@ -9,7 +9,7 @@
 # don't have Vite+, a private copy of it) and ~/.t3/userdata/themes (the Moonlight theme).
 set -euo pipefail
 
-repo="https://github.com/SoliraZ/captains.git"
+repo="https://github.com/SoliraZ/t3captains.git"
 upstream="https://github.com/pingdotgg/t3code.git"
 home="$HOME/.captains"
 dir="${CAPTAINS_DIR:-$HOME/t3code-captains}"
@@ -121,7 +121,7 @@ main() {
 Run this again in a day or two to catch up."
     get_source "$older" || die "Couldn't download T3 Code $older."
     patch="$(find_patch "$patches" "$older")"
-    [ -n "$patch" ] || die "Captains doesn't fit T3 Code $older. Please open an issue: https://github.com/SoliraZ/captains/issues"
+    [ -n "$patch" ] || die "Captains doesn't fit T3 Code $older. Please open an issue: https://github.com/SoliraZ/t3captains/issues"
   fi
   git apply "$patch"
   node "$here/src/integrate.mjs"
@@ -136,7 +136,7 @@ Run this again in a day or two to catch up."
   vp i --frozen-lockfile --filter '@t3tools/web...' </dev/null
   say "Building"
   (cd apps/web && T3CODE_WEB_SOURCEMAP=0 vp build --outDir "$dir/dist" --emptyOutDir </dev/null)
-  [ -f "$dir/dist/index.html" ] || die "The build finished without an index.html. Please open an issue: https://github.com/SoliraZ/captains/issues"
+  [ -f "$dir/dist/index.html" ] || die "The build finished without an index.html. Please open an issue: https://github.com/SoliraZ/t3captains/issues"
 
   # The dithered planet. Never overwrites a Moonlight you already have.
   local themes="$HOME/.t3/userdata/themes"

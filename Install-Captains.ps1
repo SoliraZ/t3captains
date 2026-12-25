@@ -31,7 +31,7 @@ if($Bootstrap){
 }
 if($Action -eq 'Update'){
  if((git -C $PSScriptRoot status --porcelain) -or $LASTEXITCODE){throw 'Use a clean checkout for Update.'}
- git -C $PSScriptRoot pull --ff-only https://github.com/SoliraZ/captains.git main
+ git -C $PSScriptRoot pull --ff-only https://github.com/SoliraZ/t3captains.git main
  if($LASTEXITCODE){throw 'Cannot fast-forward this checkout.'}
  & $PSCommandPath -Action Stage -Version $Version
  return
