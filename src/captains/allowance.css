@@ -1,0 +1,199 @@
+.cp-usage {
+  box-sizing: border-box;
+  font-size: 12px;
+  width: 100%;
+  min-width: 0;
+  padding: 10px 12px;
+  color: inherit;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.4;
+  --line: color-mix(in srgb, currentColor 11%, transparent);
+  --soft: color-mix(in srgb, currentColor 70%, transparent);
+  --violet: light-dark(#754ec9, #b6a2ff);
+  --ice: light-dark(#1478aa, #70d5ff);
+}
+.cp-usage * {
+  box-sizing: border-box;
+}
+.cp-usage :is(.cp-providers button, .cp-detail) {
+  cursor: pointer;
+  color: inherit;
+  background: transparent;
+  border: 0;
+  font: inherit;
+}
+.cp-usage :focus-visible {
+  outline: 2px solid var(--violet);
+  outline-offset: 1px;
+}
+.cp-heading,
+.cp-heading a,
+.cp-providers,
+.cp-providers button,
+.cp-numbers,
+.cp-reset,
+.cp-detail {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.cp-heading {
+  font-weight: 550;
+  margin-bottom: 9px;
+}
+.cp-heading > svg {
+  color: var(--violet);
+}
+.cp-heading span,
+.cp-reset time {
+  margin-left: auto;
+}
+.cp-heading a {
+  color: var(--soft);
+  font-size: 11px;
+  text-decoration: none;
+  gap: 3px;
+}
+.cp-heading a:hover,
+.cp-usage .cp-detail:hover {
+  color: var(--violet);
+}
+.cp-surface {
+  border: 1px solid var(--line);
+  border-radius: 13px;
+  background:
+    radial-gradient(ellipse at 0% 0%, #8c68ff18, transparent 70%),
+    color-mix(in srgb, currentColor 2%, transparent);
+  padding: 10px 12px 0;
+}
+.cp-providers {
+  gap: 3px;
+  padding: 3px;
+  border-radius: 9px;
+  overflow-x: auto;
+  background: light-dark(#24213d0a, #03051359);
+  scrollbar-width: thin;
+}
+.cp-providers button {
+  flex: 1;
+  min-width: 30px;
+  padding: 6px 5px;
+  justify-content: center;
+  border-radius: 7px;
+  font-size: 11.5px;
+  font-weight: 550;
+  color: var(--soft);
+}
+.cp-providers button > span,
+.cp-numbers > span {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.cp-providers button svg {
+  flex-shrink: 0;
+  width: 15px;
+  height: 15px;
+}
+.cp-providers button[aria-pressed="true"] {
+  flex-grow: 2.5;
+  min-width: min(95px, 65%);
+  background: light-dark(white, #a69df52b);
+  box-shadow:
+    0 1px 4px #09051b19,
+    inset 0 0 0 1px #a294eb32;
+  color: inherit;
+}
+.cp-providers button:hover {
+  background: #a69df51c;
+}
+.cp-meter {
+  margin: 13px 0;
+  --accent: var(--violet);
+}
+.cp-meter[data-alt="1"] {
+  --accent: var(--ice);
+}
+.cp-meter[data-tone="low"] {
+  --accent: light-dark(#a45309, #ffc071);
+}
+.cp-meter[data-tone="critical"] {
+  --accent: light-dark(#bd3044, #ff8295);
+}
+.cp-numbers {
+  justify-content: space-between;
+  font-weight: 520;
+}
+.cp-numbers strong {
+  white-space: nowrap;
+  font-size: 14px;
+  letter-spacing: -0.03em;
+  color: var(--accent);
+}
+.cp-numbers small {
+  font-size: 11px;
+  letter-spacing: 0;
+  font-weight: 450;
+  color: var(--soft);
+}
+.cp-track {
+  height: 7px;
+  border-radius: 3px;
+  background: var(--line);
+  margin: 6px 0;
+  mask: repeating-linear-gradient(
+    90deg,
+    black 0 calc(5% - 2px),
+    transparent calc(5% - 2px) 5%
+  );
+}
+.cp-track div {
+  height: 100%;
+  background: linear-gradient(
+    90deg,
+    color-mix(in srgb, var(--accent) 78%, #5447bb),
+    var(--accent)
+  );
+}
+.cp-reset {
+  color: var(--soft);
+  font-size: 10.5px;
+  gap: 4px;
+  flex-wrap: wrap;
+}
+.cp-usage .cp-detail {
+  border-top: 1px solid var(--line);
+  width: 100%;
+  justify-content: space-between;
+  font-size: 11px;
+  padding: 9px 0;
+  color: var(--soft);
+}
+.cp-usage p {
+  font-size: 11px;
+  color: var(--soft);
+  margin: 10px 0;
+  overflow-wrap: anywhere;
+}
+.cp-native {
+  margin: 0 -10px;
+  overflow-wrap: anywhere;
+}
+/* A two-provider switch should keep both names visible whichever is active. */
+.cp-providers:not(:has(> :nth-child(3))) button {
+  flex: 1 1 0;
+  min-width: 0;
+}
+.cp-usage {
+  container-type: inline-size;
+}
+@container (max-width: 201px) {
+  .cp-providers button {
+    gap: 3px;
+    padding-inline: 2px;
+    font-size: 11px;
+  }
+  .cp-surface {
+    padding-inline: 8px;
+  }
+}

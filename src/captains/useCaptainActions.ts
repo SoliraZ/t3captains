@@ -28,12 +28,14 @@ import {
   type Captain,
   captainBrief,
   captainGroup,
+  isOwnRow,
   type CaptainLook,
   type CaptainTraits,
   projectNote,
   type Section,
   sectionKeyOf,
 } from "./captains.logic";
+import { eligible, unchanged, type Action } from "./studioLogic";
 import { showMove } from "./pendingMoves";
 import { type Routine, type RoutineDraft, routineSchedule } from "./routines";
 
@@ -62,6 +64,8 @@ export function useCaptainActions() {
   const setAutoSettle = useOrchestrationCommand(threadEnvironment.setAutoSettle, QUIET);
   const updateMetadata = useOrchestrationCommand(threadEnvironment.updateMetadata, QUIET);
   const startTurn = useOrchestrationCommand(threadEnvironment.startTurn, QUIET);
+  const interrupt = useOrchestrationCommand(threadEnvironment.interruptTurn, QUIET);
+  const changeModel = useOrchestrationCommand(threadEnvironment.setModelSelection, QUIET);
   const pin = useOrchestrationCommand(threadEnvironment.pin, QUIET);
   const unpin = useOrchestrationCommand(threadEnvironment.unpin, QUIET);
   const openScratch = useAtomCommand(projectEnvironment.openScratch, QUIET);
@@ -117,7 +121,9 @@ export function useCaptainActions() {
       }),
     );
     const failure = results.find((result) => result._tag === "Failure");
-    return failure === undefined || landed(failed, failure);
+    return failure === undefined
+      ? results.every((result) => result._tag === "Success")
+      : landed(failed, failure);
   };
 
   /** Writes a captain's group to it and its crew, so every client names the group alike. */
@@ -300,17 +306,45 @@ export function useCaptainActions() {
   const promote = async (
     thread: Thread,
     traits: NamedTraits,
-    brief: { readonly job: string; readonly machine: string; readonly project: string | null },
+    brief: {
+      readonly job: string | null;
+      readonly machine: string;
+      readonly project: string | null;
+    },
   ): Promise<boolean> => {
-    if (!(await edit({ ...traits, key: "", thread, workers: [] }, traits))) return false;
+    // Use the source machine as well as the thread ID. Never edit a crew, rename
+    // the developer or create a replacement thread during promotion.
+    const current = readThreadShells().find(
+      (row) => row.environmentId === thread.environmentId && row.id === thread.id,
+    );
+    if (
+      !current ||
+      !isOwnRow(current) ||
+      current.title !== thread.title ||
+      current.pinnedAt !== thread.pinnedAt ||
+      (current.group?.id ?? null) !== (thread.group?.id ?? null)
+    ) {
+      toastManager.add(
+        stackedThreadToast({
+          type: "error",
+          title: "Thread changed",
+          description: "Reopen the thread and try again.",
+        }),
+      );
+      return false;
+    }
+    const group = captainGroup(thread.id, { ...traits, name: current.title });
+    if (!(await regroup([{ thread, group }]))) return false;
+    if (!(await setPinned(current, traits.tile))) return false;
     landed(
       "The captain may settle when idle",
       await setAutoSettle({
-        environmentId: thread.environmentId,
-        input: { threadId: thread.id, enabled: false },
+        environmentId: current.environmentId,
+        input: { threadId: current.id, enabled: false },
       }),
     );
-    if (brief.job.length === 0) return true;
+    const job = brief.job?.trim();
+    if (!job) return true;
     return landed(
       "Could not send the job",
       await startTurn({
@@ -320,12 +354,12 @@ export function useCaptainActions() {
           message: {
             messageId: newMessageId(),
             role: "user",
-            text: captainBrief({ threadId: thread.id, traits, ...brief, routine: null }),
+            text: captainBrief({ threadId: thread.id, traits, ...brief, job, routine: null }),
             attachments: [],
           },
-          modelSelection: thread.modelSelection,
-          runtimeMode: thread.runtimeMode,
-          interactionMode: thread.interactionMode,
+          modelSelection: current.modelSelection,
+          runtimeMode: current.runtimeMode,
+          interactionMode: current.interactionMode,
         },
       }),
     );
@@ -410,7 +444,56 @@ export function useCaptainActions() {
       );
   };
 
+  async function sendTeamAction(
+    old: Thread,
+    action: Action,
+    text: string,
+    selection?: ModelSelection,
+  ) {
+    const t = readThreadShells().find(
+      (row) => row.environmentId === old.environmentId && row.id === old.id,
+    );
+    if (!t || !unchanged(t, old) || !eligible(t, action)) return false;
+    const environmentId = t.environmentId,
+      threadId = t.id;
+    if (action === "interrupt") {
+      const runId = t.runtime?.activeRunId;
+      return (
+        !!runId &&
+        landed("Interrupt failed", await interrupt({ environmentId, input: { threadId, runId } }))
+      );
+    }
+    if (action === "model") {
+      if (!selection || selection.instanceId !== t.modelSelection.instanceId) return false;
+      return landed(
+        "Could not change model",
+        await changeModel({ environmentId, input: { threadId, modelSelection: selection } }),
+      );
+    }
+    if (!text.trim()) return false;
+    return landed(
+      "Message not accepted",
+      await startTurn({
+        environmentId,
+        input: {
+          threadId,
+          message: { messageId: newMessageId(), role: "user", text, attachments: [] },
+          modelSelection: t.modelSelection,
+          runtimeMode: t.runtimeMode,
+          interactionMode: t.interactionMode,
+          dispatchMode: t.runtime?.activeRunId
+            ? action === "finish"
+              ? "steer"
+              : "queue"
+            : "start",
+          resendAfterSocketLoss: false,
+        },
+      }),
+    );
+  }
+
   return {
+    sendTeamAction,
     create,
     edit,
     changeProject,

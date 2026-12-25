@@ -1,3 +1,7 @@
+import { LiveActivity, useStudioSidebar } from "./StudioSidebar";
+import { profileOf, alertKind } from "./studioLogic";
+import { useStudio } from "./useStudio";
+import { teamId } from "./teams";
 import { scopeProjectRef, scopeThreadRef } from "@t3tools/client-runtime/environment";
 import type {
   EnvironmentProject,
@@ -72,6 +76,7 @@ import {
 } from "./sidebarDrag";
 import { type ArrangedSidebar, type RowStyle, useSidebarOptions } from "./sidebarOptions";
 import { LOOK_COLORS } from "./sprites";
+import { TeamPanel } from "./TeamPanel";
 import { useCaptainActions } from "./useCaptainActions";
 
 type Thread = EnvironmentThreadShell;
@@ -243,6 +248,24 @@ const lucideOf = (icon: ThreadGroup["icon"]): CaptainLook | undefined =>
 export function CaptainSidebar(props: CaptainSidebarProps) {
   const { partition, arranged, routeThreadKey } = props;
   const { captains } = partition;
+  const [studio] = useStudio();
+  useStudioSidebar(props, studio);
+  const profile = (c: Captain) => profileOf(c, studio);
+  const brand = studio.brands[arranged.team];
+  const portrait = (c: Captain, size: string) => {
+    const image = profile(c).image;
+    return (
+      <span
+        className={cn("inline-flex", studio.glow && captainPresence(c) === "working" && "cp-live")}
+      >
+        {image ? (
+          <img alt="" src={image} className={cn(size, "rounded-lg object-cover")} />
+        ) : (
+          <PixelAvatar look={c.look} mood={mood(c)} className={size} />
+        )}
+      </span>
+    );
+  };
   const { tiles, rows, sections, collapsed, prefsOf } = arranged;
   const { options } = useSidebarOptions();
   const views = useThreadViews(props.threads, partition);
@@ -446,16 +469,13 @@ export function CaptainSidebar(props: CaptainSidebarProps) {
     if (from.captain) await actions.placeCaptain(from.captain, { tile: false, section: name });
   };
 
-  const orderCaptain = (key: string, before: string | null) =>
-    arranged.setCaptainOrder(
-      placeBefore(
-        [...tiles, ...rows, ...sections.flatMap((section) => section.captains)].map(
-          (captain) => captain.key,
-        ),
-        [key],
-        before,
-      ),
-    );
+  const orderCaptain = (key: string, before: string | null) => {
+    const visible = [...tiles, ...rows, ...sections.flatMap((s) => s.captains)].map((c) => c.key);
+    arranged.setCaptainOrder((current) => [
+      ...current.filter((k) => !visible.includes(k)),
+      ...placeBefore(visible, [key], before),
+    ]);
+  };
 
   const holds = (section: Section, threads: ReadonlyArray<Thread>) => {
     const keys = section.threads.map(threadKeyOf);
@@ -592,17 +612,28 @@ export function CaptainSidebar(props: CaptainSidebarProps) {
   const statusLine = (captain: Captain): ReactNode => {
     const own = presenceOf(captain.thread);
     const busy = captain.workers.filter((worker) => presenceOf(worker) === "working").length;
+    if (alertKind(captain.thread) === "limited")
+      return <span className="text-amber-500">Usage limit reached</span>;
+    if (alertKind(captain.thread) === "failed")
+      return <span className="text-red-400">Run failed</span>;
     if (captainPresence(captain) === "attention")
       return <span className="text-amber-600 dark:text-amber-400">Needs your answer</span>;
     if (own === "working" || busy > 0)
       return (
         <span className="text-emerald-600 dark:text-emerald-400">
-          {busy > 0 ? `${busy} ${busy === 1 ? "thread" : "threads"} running` : "Working"}
+          {busy > 0 ? (
+            `${busy} ${busy === 1 ? "thread" : "threads"} running`
+          ) : studio.activity && captain.thread.runtime?.status === "running" ? (
+            <LiveActivity captain={captain} />
+          ) : (
+            "Working"
+          )}
         </span>
       );
     return (
-      [captain.role, machineOf(captain.thread.environmentId)].filter(Boolean).join(" · ") ||
-      "Captain"
+      [captain.role || profile(captain).rank, machineOf(captain.thread.environmentId)]
+        .filter(Boolean)
+        .join(" · ") || "Captain"
     );
   };
 
@@ -661,11 +692,7 @@ export function CaptainSidebar(props: CaptainSidebarProps) {
             }
           >
             <span className="relative shrink-0">
-              <PixelAvatar
-                look={captain.look}
-                mood={mood(captain)}
-                className={isTiny ? "size-5" : "size-9"}
-              />
+              {portrait(captain, isTiny ? "size-5" : "size-9")}
               <span
                 className={cn("absolute -end-1.5 -bottom-0.5 flex", isTiny && TINY_BADGE_CLASS)}
               >
@@ -674,7 +701,7 @@ export function CaptainSidebar(props: CaptainSidebarProps) {
             </span>
             <span className={cn("min-w-0 flex-1", isTiny && "flex items-baseline gap-2")}>
               <span className="block truncate font-medium text-sm" dir="auto">
-                {thread.title}
+                <span title={thread.title}>{profile(captain).alias}</span>
               </span>
               <span
                 className={cn(
@@ -777,11 +804,7 @@ export function CaptainSidebar(props: CaptainSidebarProps) {
             />
           ) : null}
           <span className="relative transition-transform duration-150 group-hover/captain-row:-translate-y-0.5 motion-reduce:transition-none">
-            <PixelAvatar
-              look={captain.look}
-              mood={mood(captain)}
-              className={isTiny ? "size-7" : isSmall ? "size-8" : "size-12"}
-            />
+            {portrait(captain, isTiny ? "size-7" : isSmall ? "size-8" : "size-12")}
             <span className={cn("absolute -end-1.5 bottom-0 flex", isTiny && TINY_BADGE_CLASS)}>
               <PresenceBadge presence={presence} />
             </span>
@@ -798,7 +821,7 @@ export function CaptainSidebar(props: CaptainSidebarProps) {
               )}
               dir="auto"
             >
-              {jump ?? thread.title}
+              {jump ?? profile(captain).alias}
             </span>
           )}
         </ThreadHoverCardTrigger>
@@ -1027,9 +1050,37 @@ export function CaptainSidebar(props: CaptainSidebarProps) {
 
   return (
     <div className="flex flex-col pb-1">
+      <TeamPanel
+        run={actions.sendTeamAction}
+        newChat={props.onNewChat}
+        resetOrder={() =>
+          arranged.setCaptainOrder((keys) =>
+            keys.filter(
+              (key) =>
+                !captains.some(
+                  (c) => c.key === key && (!arranged.team || teamId(c.thread) === arranged.team),
+                ),
+            ),
+          )
+        }
+        captains={captains}
+        threads={props.threads}
+        team={arranged.team}
+        select={arranged.setTeam}
+        projectOf={props.projectOf}
+        machineOf={machineOf}
+        promote={actions.promote}
+      />
       <div {...{ [DROP.tiles]: tilesAreRows ? "rows" : "grid" }}>
         <div className="flex h-10 items-center gap-0.5 ps-2 pe-0.5">
-          <span className="flex-1 font-medium text-sidebar-muted-foreground text-sm">Captains</span>
+          <span className="flex-1 font-medium text-sidebar-muted-foreground text-sm">
+            {brand ? (
+              <span className="cp-symbol" style={{ color: brand.color }}>
+                {brand.symbol}
+              </span>
+            ) : null}
+            Captains
+          </span>
           {isDraggingCaptain ? (
             <span
               {...{ [DROP.top]: "" }}

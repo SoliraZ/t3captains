@@ -42,6 +42,7 @@ import { captainDefaultModel } from "./defaultModel";
 import {
   type Captain,
   cleanLabel,
+  isOwnRow,
   type CaptainLook,
   MAX_ROLE_LENGTH,
   MAX_SECTION_LENGTH,
@@ -140,6 +141,7 @@ export function CaptainDialog(props: {
 
   const [name, setName] = useState((captain?.thread ?? promoted)?.title ?? "");
   const [role, setRole] = useState(captain?.role ?? "");
+  const [sendBrief, setSendBrief] = useState(false);
   const [job, setJob] = useState("");
   const [look, setLook] = useState<CaptainLook>(() => captain?.look ?? randomLook());
   const [routine, setRoutine] = useState<RoutineDraft | null>(null);
@@ -199,6 +201,7 @@ export function CaptainDialog(props: {
   const cleanName = cleanLabel(name, 80);
   const ready =
     !busy &&
+    (!promoted || (isOwnRow(promoted) && (!sendBrief || job.trim().length > 0))) &&
     cleanName !== null &&
     (!isNew ||
       (environment !== undefined &&
@@ -210,7 +213,7 @@ export function CaptainDialog(props: {
   const submit = async () => {
     if (!ready || cleanName === null) return;
     const traits = {
-      name: cleanName,
+      name: promoted ? promoted.title : cleanName,
       role: role.trim(),
       look,
       tile: place === PLACE_TILE,
@@ -238,7 +241,7 @@ export function CaptainDialog(props: {
           candidate.id === promoted.projectId && candidate.environmentId === promoted.environmentId,
       );
       const made = await promote(promoted, traits, {
-        job: job.trim(),
+        job: sendBrief ? job.trim() : null,
         machine: home?.label ?? "this machine",
         project: place && !place.isScratch ? place.title : null,
       });
@@ -315,7 +318,9 @@ export function CaptainDialog(props: {
             </DialogTitle>
             {captain ? null : (
               <DialogDescription>
-                A permanent agent with one job. It starts its own threads and manages them for you.
+                {promoted
+                  ? "Keep the original thread, history, model and project. Promotion changes sidebar grouping and pinning, and disables auto-settle. Existing teammates stay in place."
+                  : "A permanent agent with one job. It starts its own threads and manages them for you."}
               </DialogDescription>
             )}
           </DialogHeader>
@@ -343,7 +348,8 @@ export function CaptainDialog(props: {
                   <Input
                     id="captain-name"
                     dir="auto"
-                    autoFocus
+                    readOnly={!!promoted}
+                    autoFocus={!promoted}
                     maxLength={80}
                     placeholder="marketing"
                     value={name}
@@ -361,8 +367,25 @@ export function CaptainDialog(props: {
                   />
                 </Field>
               </div>
-              {captain ? null : (
-                <Field label={isNew ? "Job" : "Job (optional)"} htmlFor="captain-job">
+              {promoted && !isOwnRow(promoted) ? (
+                <p role="alert">Select a top-level thread. Delegated, archived and hidden threads cannot lead a group here.</p>
+              ) : null}
+              {promoted ? (
+                <div className="grid gap-2 text-sm">
+                  <label className="flex items-center gap-2">
+                    <input type="checkbox" checked={sendBrief}
+                      onChange={(event) => setSendBrief(event.target.checked)} />
+                    Send a new job briefing and start a turn
+                  </label>
+                  {!sendBrief ? (
+                    <p className="text-muted-foreground text-xs">
+                      Keep existing role. No message will be sent. Normal model context limits still apply.
+                    </p>
+                  ) : null}
+                </div>
+              ) : null}
+              {isNew || (promoted && sendBrief) ? (
+                <Field label="Job" htmlFor="captain-job">
                   <Textarea
                     id="captain-job"
                     dir="auto"
@@ -377,7 +400,7 @@ export function CaptainDialog(props: {
                     </p>
                   ) : null}
                 </Field>
-              )}
+              ) : null}
               {isNew ? (
                 <>
                   <div className="grid gap-4 sm:grid-cols-2">
@@ -510,7 +533,7 @@ export function CaptainDialog(props: {
               Cancel
             </Button>
             <Button type="submit" disabled={!ready}>
-              {captain ? "Save" : busy ? "Working…" : promoted ? "Make captain" : "Create captain"}
+              {captain ? "Save" : busy ? "Working…" : promoted ? (sendBrief ? "Promote and send" : "Promote in place") : "Create captain"}
             </Button>
           </DialogFooter>
         </form>
