@@ -10,7 +10,7 @@ You don't fork the app. T3 Code has a menu item, **View → Use Custom Frontend�
 
 [Promote an existing developer](#promote-an-existing-developer-in-place) · [Build this fork](#build-this-fork)
 
-> **About this fork.** It follows [SoulSniper-V2/captains](https://github.com/SoulSniper-V2/captains) and merges the additions of [Stoffe101/captains](https://github.com/Stoffe101/captains): the Windows installer, usage limits, alerts, teams, profiles and backups. Both projects are MIT licensed. The original commits are kept in the history.
+> **About this fork.** It follows [SoulSniper-V2/captains](https://github.com/SoulSniper-V2/captains) and adds a Windows installer, usage limits, alerts, teams, profiles, backups and themed menus. It is MIT licensed. The original commits are kept in the history.
 
 ## Windows quick start
 
@@ -152,4 +152,4 @@ Known gaps: the new text is English only, and it doesn't pass T3 Code's own lint
 
 To [Julius Marminge](https://github.com/juliusmarminge), who built [custom frontends](https://github.com/pingdotgg/t3code/pull/51214), and to Theo and everyone at T3 Tools for keeping T3 Code open source.
 
-MIT. Captains is © 2026 SoulSniper-V2. The additions are © 2026 Stoffe101 and SoliraZ. It's built on T3 Code's source, © 2026 T3 Tools Inc., so every name is in the license. See [LICENSE](LICENSE). The license covers the code, not the T3 Code name or logo.
+MIT. Captains is © 2026 SoulSniper-V2. Changes made in this fork are © 2026 their respective authors. It's built on T3 Code's source, © 2026 T3 Tools Inc.. See [LICENSE](LICENSE). The license covers the code, not the T3 Code name or logo.
