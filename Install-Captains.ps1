@@ -47,7 +47,7 @@ if($Action -in @('Install','Activate','Rollback') -and (Get-Process -Name 'T3 Co
 }
 $node=(Get-Command node.exe).Source
 # Windows PowerShell 5.1 can strip embedded double quotes from native arguments.
-$nodeMajor = & $node -p 'parseInt(process.versions.node,10)'
+$nodeMajor = & $node -p 'String(parseInt(process.versions.node,10))'
 if($LASTEXITCODE -ne 0 -or $nodeMajor -notmatch '^[0-9]+$'){throw 'Could not determine the Node.js version.'}
 if([int]$nodeMajor -lt 24){throw 'Node.js 24 or newer is required.'}
 $env:CAPTAINS_NPM=Join-Path (Split-Path (Get-Command npm.cmd).Source) 'node_modules\npm\bin\npm-cli.js'
